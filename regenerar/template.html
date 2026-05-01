@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reporte TikTok — Museo de los Sueños / Fantasy Lab</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0B1220;
+  --bg-card: #111A2E;
+  --bg-elev: #162033;
+  --border: #1F2A40;
+  --border-subtle: #172033;
+  --text: #F1F5F9;
+  --text-2: #94A3B8;
+  --text-mute: #64748B;
+  --green: #10B981;
+  --blue: #3B82F6;
+  --red: #EF4444;
+  --amber: #F59E0B;
+  --purple: #A78BFA;
+}
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+body { padding: 24px; max-width: 1400px; margin: 0 auto; }
+header { padding-bottom: 24px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 24px; }
+h1 { font-size: 22px; font-weight: 600; }
+h2 { font-size: 16px; font-weight: 600; margin-bottom: 16px; color: var(--text); }
+.subtitle { color: var(--text-mute); margin-top: 6px; font-size: 13px; }
+.meta-bar { display: flex; gap: 16px; margin-top: 12px; flex-wrap: wrap; font-size: 12px; color: var(--text-2); }
+.meta-bar span strong { color: var(--text); font-weight: 600; }
+
+/* Global toggle bar */
+.global-bar {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.global-bar .switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+.global-bar .switch input { display: none; }
+.global-bar .switch .track {
+  width: 36px;
+  height: 20px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  position: relative;
+  transition: background 0.15s;
+}
+.global-bar .switch .track::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 16px;
+  height: 16px;
+  background: var(--text-2);
+  border-radius: 50%;
+  transition: all 0.18s;
+}
+.global-bar .switch input:checked ~ .track {
+  background: var(--green);
+  border-color: var(--green);
+}
+.global-bar .switch input:checked ~ .track::after {
+  left: 17px;
+  background: white;
+}
+.global-bar .switch .label {
+  font-size: 13px;
+  font-weight: 500;
+}
+.global-bar .switch .label .sub { font-size: 11px; color: var(--text-mute); margin-left: 6px; font-weight: 400; }
+.global-bar .info {
+  font-size: 12px;
+  color: var(--text-2);
+  margin-left: auto;
+}
+.global-bar .info strong { color: var(--text); font-weight: 600; }
+.methodology-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  padding: 7px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.methodology-btn:hover { color: var(--text); border-color: var(--blue); }
+.methodology-btn[aria-expanded="true"] {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+}
+.methodology-btn .icon { font-size: 14px; opacity: 0.85; }
+
+/* Panel de metodología */
+.methodology-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--blue);
+  border-radius: 12px;
+  margin-bottom: 24px;
+  overflow: hidden;
+  animation: fadeSlideIn 0.25s ease-out;
+}
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.methodology-content {
+  padding: 24px 28px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 24px;
+}
+.meth-section { font-size: 13px; line-height: 1.6; }
+.meth-section h3 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.meth-section p { color: var(--text-2); margin-bottom: 8px; }
+.meth-section p:last-child { margin-bottom: 0; }
+.meth-section p.muted { color: var(--text-mute); font-size: 12px; }
+.meth-section strong { color: var(--text); font-weight: 600; }
+.meth-section em { color: var(--text); font-style: italic; }
+.meth-section code {
+  background: var(--bg-elev);
+  border: 1px solid var(--border-subtle);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: 'SF Mono', Consolas, Monaco, monospace;
+  font-size: 11px;
+  color: var(--amber);
+}
+.meth-section a { color: var(--blue); text-decoration: none; }
+.meth-section a:hover { text-decoration: underline; }
+.meth-section ul.meth-list { padding-left: 18px; color: var(--text-2); }
+.meth-section ul.meth-list li { margin-bottom: 5px; }
+.meth-tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0 8px; }
+.meth-tag {
+  display: inline-block;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  font-family: 'SF Mono', Consolas, Monaco, monospace;
+}
+.meth-tag.tag { color: var(--blue); border-color: rgba(59, 130, 246, 0.3); }
+.meth-tag.kw { color: var(--green); border-color: rgba(16, 185, 129, 0.3); }
+.meth-tag.mention { color: var(--purple); border-color: rgba(167, 139, 250, 0.3); }
+
+/* Stats cards */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 32px;
+}
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 16px;
+}
+.card .label { font-size: 12px; color: var(--text-2); margin-bottom: 6px; }
+.card .value { font-size: 24px; font-weight: 600; }
+.card .hint { font-size: 11px; color: var(--text-mute); margin-top: 4px; }
+
+/* Section */
+.section {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+.section-head { margin-bottom: 16px; }
+.section-head h2 { margin-bottom: 4px; }
+.section-head .section-sub { font-size: 12px; color: var(--text-mute); line-height: 1.5; }
+
+/* Controls */
+.controls { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+.controls input, .controls select {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.controls input:focus, .controls select:focus { border-color: var(--blue); }
+.controls input { min-width: 240px; }
+.controls .count { color: var(--text-mute); font-size: 12px; margin-left: auto; }
+
+/* Toggle buttons */
+.toggle-group {
+  display: inline-flex;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px;
+  flex-wrap: wrap;
+}
+.toggle-group button {
+  background: transparent;
+  border: none;
+  color: var(--text-2);
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  transition: all 0.15s;
+}
+.toggle-group button:hover { color: var(--text); }
+.toggle-group button.active { background: var(--blue); color: white; }
+
+/* Multi-select pills (filtro por categoría) */
+.match-filter {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  flex-wrap: wrap;
+}
+.match-filter-label {
+  font-size: 12px;
+  color: var(--text-2);
+  padding: 6px 0;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.match-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+  min-width: 200px;
+}
+.pill {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  padding: 5px 10px;
+  border-radius: 14px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  transition: all 0.12s;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  user-select: none;
+}
+.pill:hover { color: var(--text); border-color: var(--text-mute); }
+.pill.active { background: var(--blue); color: white; border-color: var(--blue); }
+.pill .pill-count {
+  background: rgba(255,255,255,0.15);
+  padding: 1px 6px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 600;
+}
+.pill:not(.active) .pill-count { background: var(--bg-elev); color: var(--text-mute); }
+
+/* Coloreado sutil por categoría (cuando NO está activo) */
+.pill.pill-tag:not(.active) { color: rgba(59, 130, 246, 0.85); border-color: rgba(59, 130, 246, 0.25); }
+.pill.pill-kw:not(.active) { color: rgba(16, 185, 129, 0.85); border-color: rgba(16, 185, 129, 0.25); }
+.pill.pill-mention:not(.active) { color: rgba(167, 139, 250, 0.85); border-color: rgba(167, 139, 250, 0.25); }
+.pill.pill-official:not(.active) { color: rgba(245, 158, 11, 0.85); border-color: rgba(245, 158, 11, 0.25); }
+.pill.pill-otro:not(.active) { color: var(--text-mute); }
+.pill.pill-tag.active, .pill.pill-kw.active, .pill.pill-mention.active, .pill.pill-official.active, .pill.pill-otro.active {
+  background: var(--blue); color: white; border-color: var(--blue);
+}
+.pill-sep {
+  display: inline-block;
+  width: 1px;
+  height: 16px;
+  background: var(--border);
+  margin: 0 4px;
+  vertical-align: middle;
+  align-self: center;
+}
+.match-clear {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-mute);
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  transition: all 0.12s;
+  white-space: nowrap;
+}
+.match-clear:hover { color: var(--text); border-color: var(--text-mute); }
+.match-clear:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Table */
+.table-wrap { overflow-x: auto; max-height: 600px; overflow-y: auto; border: 1px solid var(--border-subtle); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+thead { position: sticky; top: 0; background: var(--bg-elev); z-index: 1; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
+th {
+  font-weight: 600; color: var(--text-2);
+  text-transform: uppercase; font-size: 11px; letter-spacing: 0.04em;
+  cursor: pointer; user-select: none;
+}
+th:hover { color: var(--text); }
+th.sort-asc::after { content: ' ▲'; color: var(--blue); }
+th.sort-desc::after { content: ' ▼'; color: var(--blue); }
+tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.account { display: flex; align-items: center; gap: 8px; }
+td.account img { width: 22px; height: 22px; border-radius: 50%; background: var(--bg-elev); }
+td .badge {
+  display: inline-block;
+  background: var(--bg-elev); border: 1px solid var(--border);
+  padding: 2px 7px; border-radius: 4px;
+  font-size: 10px; margin-right: 3px; margin-bottom: 2px;
+  color: var(--text-2);
+}
+td .badge.tag { color: var(--blue); border-color: rgba(59, 130, 246, 0.3); }
+td .badge.kw { color: var(--green); border-color: rgba(16, 185, 129, 0.3); }
+td .badge.mention { color: var(--purple); border-color: rgba(167, 139, 250, 0.3); }
+td .badge.official { color: var(--amber); border-color: rgba(245, 158, 11, 0.3); }
+td.caption { max-width: 320px; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
+td a.link { color: var(--blue); text-decoration: none; font-weight: 500; }
+td a.link:hover { text-decoration: underline; }
+td a.account-link { color: var(--text); text-decoration: none; }
+td a.account-link:hover { color: var(--blue); }
+
+/* Chart */
+.chart-wrap { position: relative; height: 320px; margin-bottom: 16px; }
+
+/* Compare */
+.compare-controls { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+.compare-controls .vs { color: var(--text-mute); font-weight: 600; font-size: 13px; }
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.compare-card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 16px;
+}
+.compare-card .metric { font-size: 11px; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
+.compare-card .row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.compare-card .row .lbl { font-size: 11px; color: var(--text-mute); }
+.compare-card .row .val { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.compare-card .delta {
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-subtle);
+  font-size: 14px; font-weight: 600;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.compare-card .delta.pos { color: var(--green); }
+.compare-card .delta.neg { color: var(--red); }
+.compare-card .delta.zero { color: var(--text-mute); }
+.compare-card .delta-pct { font-size: 13px; }
+
+footer { text-align: center; color: var(--text-mute); font-size: 11px; padding: 24px 0 12px; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-mute); }
+
+@media (max-width: 720px) {
+  body { padding: 12px; }
+  .cards { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Reporte TikTok — Museo de los Sueños / Fantasy Lab</h1>
+  <p class="subtitle">Menciones orgánicas extraídas de TikTok vía Apify</p>
+  <div class="meta-bar">
+    <span><strong>__TOTAL__</strong> menciones únicas</span>
+    <span><strong>__DUPES__</strong> duplicados removidos</span>
+    <span>Rango: <strong>__RANGE__</strong></span>
+    <span>Generado: <strong>__GENERATED__</strong></span>
+  </div>
+</header>
+
+<!-- Toggle global: excluir 'otro' -->
+<div class="global-bar">
+  <label class="switch">
+    <input type="checkbox" id="exclude-other" checked>
+    <span class="track"></span>
+    <span class="label">Excluir posts "otro" <span class="sub">(que no mencionan explícitamente la marca)</span></span>
+  </label>
+  <div class="info">
+    <strong>__N_EXPLICIT__</strong> con match explícito · <strong>__N_OTRO__</strong> en "otro" · todas las stats abajo se actualizan al togglear
+  </div>
+  <button class="methodology-btn" id="methodology-btn" type="button" aria-expanded="false">
+    <span class="icon">ⓘ</span> Cómo se obtuvo esta data
+  </button>
+</div>
+
+<!-- Panel metodología (colapsable) -->
+<div class="methodology-panel" id="methodology-panel" hidden>
+  <div class="methodology-content">
+    <div class="meth-section">
+      <h3>1. De dónde vienen los datos</h3>
+      <p>
+        Los <strong>1,338 registros únicos</strong> se extrajeron de TikTok mediante el actor
+        <code>clockworks/tiktok-scraper</code> en <a href="https://apify.com" target="_blank" rel="noopener">Apify</a>.
+        Se hicieron dos scrapes (30 abr y 1 may de 2026) configurados con búsquedas por
+        hashtags y keywords relacionados con la marca, más perfiles específicos de creadores
+        conocidos. Los datasets se mergearon deduplicando por URL del video — cuando un video
+        aparecía en ambos scrapes, se mantuvo la versión más reciente (que tiene métricas más
+        actualizadas y datos más completos como número de seguidores).
+      </p>
+    </div>
+
+    <div class="meth-section">
+      <h3>2. Búsquedas que se ejecutaron</h3>
+      <p>El scraper buscó posts que coincidieran con cualquiera de estos criterios:</p>
+      <div class="meth-tags">
+        <span class="meth-tag tag">#fantasylab</span>
+        <span class="meth-tag tag">#fantasylaab</span>
+        <span class="meth-tag tag">#museodelossueños</span>
+        <span class="meth-tag tag">#dondeircdmx</span>
+        <span class="meth-tag tag">#mundodelossueños</span>
+        <span class="meth-tag kw">"fantasy lab"</span>
+        <span class="meth-tag kw">"museo de los sueños"</span>
+        <span class="meth-tag kw">"un viaje al mictlán"</span>
+        <span class="meth-tag mention">@fantasylaab</span>
+      </div>
+      <p class="muted">
+        Las regex aceptan variantes con/sin tilde, plurales y typos comunes
+        (ej: <code>#museodelosueños</code> sin doble s, <code>#museodelossueñoscdmx</code>, etc.).
+      </p>
+    </div>
+
+    <div class="meth-section">
+      <h3>3. Por qué algunos posts caen en "otro"</h3>
+      <p>
+        El algoritmo de búsqueda de TikTok no devuelve solo posts que contengan
+        literalmente las palabras buscadas — también devuelve contenido <em>relacionado</em>
+        que el algoritmo cree similar. Por eso el scrape trae mucho ruido: videos sobre
+        otros museos, otras experiencias inmersivas (Mystika, IMMMU, Akari), contenido de
+        mitología azteca general, noticias sobre Día de Muertos, etc.
+      </p>
+      <p>
+        Para separar señal de ruido, cada caption se revisa con expresiones regulares
+        contra los criterios de arriba. <strong>Si un post no contiene ninguna referencia
+        explícita a la marca en su texto</strong>, lo etiquetamos como "otro" y por defecto se
+        excluye de las estadísticas. Si el toggle está apagado, el reporte incluye también
+        ese ruido (útil si quieres ver el universo completo que TikTok devolvió).
+      </p>
+    </div>
+
+    <div class="meth-section">
+      <h3>4. Regla especial: <code>#dondeircdmx</code></h3>
+      <p>
+        Es un hashtag genérico de recomendaciones de CDMX que usan competidores
+        (Mystika, IMMMU, Akari, Aztlán Feria, Inspace, Michael Jackson Experience, etc.).
+        <strong>Por eso #dondeircdmx solo cuenta como Fantasy Lab si el post tiene además
+        otra señal de marca</strong> en el caption. Si <code>#dondeircdmx</code> es la única
+        coincidencia, el post se mueve a "otro" automáticamente. Esto eliminó ~16 posts
+        de competencia que estaban inflando el alcance falsamente con ~4M de views.
+      </p>
+    </div>
+
+    <div class="meth-section">
+      <h3>5. Cómo se calculan las métricas</h3>
+      <ul class="meth-list">
+        <li><strong>Alcance / Views:</strong> suma de <code>playCount</code> de todos los videos en el rango.</li>
+        <li><strong>Interacción:</strong> likes + comentarios + compartidos + guardados.</li>
+        <li><strong>Atribución temporal:</strong> los views de un video se atribuyen a la fecha de publicación, no al momento en que se acumularon. Es la práctica estándar de social listening.</li>
+        <li><strong>Seguidores:</strong> snapshot al momento del scrape (1 may 2026). El 76% tiene este dato; el resto (export viejo "Overview") se llenará al re-scrapear.</li>
+      </ul>
+    </div>
+
+    <div class="meth-section">
+      <h3>6. Limitaciones honestas</h3>
+      <p class="muted">
+        Solo cubre TikTok (no Instagram/Facebook/X). El alcance histórico depende
+        de lo que TikTok exponga públicamente — videos borrados o cuentas privatizadas no se
+        recuperan. Los matches por regex pueden tener falsos negativos (post en imagen
+        sin texto, errores ortográficos no contemplados).
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Totales globales -->
+<section class="cards" id="cards"></section>
+
+<!-- Tabla detallada -->
+<section class="section">
+  <div class="section-head">
+    <h2>Tabla detallada</h2>
+    <p class="section-sub">Cada fila es un video. Click en el header para ordenar por esa columna. Selecciona varias categorías para combinar (lógica OR).</p>
+  </div>
+  <div class="controls">
+    <input type="search" id="search" placeholder="Buscar en descripción o cuenta…">
+    <select id="filter-year">
+      <option value="">Todos los años</option>
+    </select>
+    <span class="count" id="row-count"></span>
+  </div>
+  <div class="match-filter">
+    <span class="match-filter-label">Filtrar por categoría:</span>
+    <div class="match-pills" id="match-pills"></div>
+    <button class="match-clear" id="match-clear" type="button">Limpiar selección</button>
+  </div>
+  <div class="table-wrap">
+    <table id="table">
+      <thead>
+        <tr>
+          <th data-sort="date">Fecha</th>
+          <th data-sort="account">Cuenta</th>
+          <th data-sort="followers" class="num">Seguidores</th>
+          <th data-sort="matched">Hashtag / Keyword</th>
+          <th data-sort="views" class="num">Views</th>
+          <th data-sort="likes" class="num">Likes</th>
+          <th data-sort="comments" class="num">Coment.</th>
+          <th data-sort="shares" class="num">Compart.</th>
+          <th data-sort="saves" class="num">Guardados</th>
+          <th data-sort="engagement" class="num">Interacción</th>
+          <th>Descripción</th>
+          <th>Link</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Totales por mes -->
+<section class="section">
+  <div class="section-head">
+    <h2>Totales por mes</h2>
+    <p class="section-sub">Agregación por mes de publicación. Cambia la métrica con los botones de abajo.</p>
+  </div>
+  <div class="controls">
+    <div class="toggle-group" id="metric-toggle">
+      <button data-metric="views" class="active">Views</button>
+      <button data-metric="likes">Likes</button>
+      <button data-metric="comments">Comentarios</button>
+      <button data-metric="shares">Compartidos</button>
+      <button data-metric="saves">Guardados</button>
+      <button data-metric="engagement">Interacción</button>
+      <button data-metric="mentions">Menciones</button>
+    </div>
+  </div>
+  <div class="chart-wrap">
+    <canvas id="monthly-chart"></canvas>
+  </div>
+  <div class="table-wrap" style="max-height: 400px;">
+    <table id="monthly-table">
+      <thead>
+        <tr>
+          <th data-msort="month">Mes</th>
+          <th data-msort="mentions" class="num">Menciones</th>
+          <th data-msort="views" class="num">Views</th>
+          <th data-msort="likes" class="num">Likes</th>
+          <th data-msort="comments" class="num">Coment.</th>
+          <th data-msort="shares" class="num">Compart.</th>
+          <th data-msort="saves" class="num">Guardados</th>
+          <th data-msort="engagement" class="num">Interacción</th>
+        </tr>
+      </thead>
+      <tbody id="monthly-tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Comparación -->
+<section class="section">
+  <div class="section-head">
+    <h2>Comparar dos meses</h2>
+    <p class="section-sub">Selecciona dos meses para ver la diferencia absoluta y porcentual de cada métrica.</p>
+  </div>
+  <div class="compare-controls">
+    <select id="month-a"></select>
+    <span class="vs">VS</span>
+    <select id="month-b"></select>
+  </div>
+  <div class="compare-grid" id="compare-grid"></div>
+</section>
+
+<footer>
+  Datos extraídos vía Apify (clockworks/tiktok-scraper). Reporte estático — para refrescar, regenera con el script Python.
+</footer>
+
+<script>
+const DATA = __DATA__;
+
+// ============================================================
+// State
+// ============================================================
+const STATE = {
+  excludeOther: true,
+  search: '',
+  year: '',
+  matches: [],  // array de categorías seleccionadas (OR). Vacío = todas.
+  sortKey: 'date',
+  sortDir: 'desc',
+  monthlySortKey: 'month',
+  monthlySortDir: 'desc',
+  chartMetric: 'views',
+};
+
+// ============================================================
+// Utilidades
+// ============================================================
+const fmt = (n) => {
+  if (n == null) return '—';
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+  return n.toLocaleString('es-MX');
+};
+const fmtFull = (n) => (n ?? 0).toLocaleString('es-MX');
+const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const fmtMonth = (mk) => { const [y, m] = mk.split('-'); return MES[parseInt(m, 10) - 1] + ' ' + y; };
+const fmtDate = (iso) => { const [y, m, d] = iso.split('-'); return `${parseInt(d, 10)} ${MES[parseInt(m, 10) - 1]} ${y}`; };
+
+// ============================================================
+// Data getters (respetan el toggle global)
+// ============================================================
+function getActive() {
+  if (STATE.excludeOther) {
+    return DATA.filter((r) => !r.matched.includes('otro'));
+  }
+  return DATA;
+}
+
+function buildMonthly(data) {
+  const map = new Map();
+  for (const r of data) {
+    const k = r.monthKey;
+    if (!map.has(k)) {
+      map.set(k, { month: k, mentions: 0, views: 0, likes: 0, comments: 0, shares: 0, saves: 0, engagement: 0 });
+    }
+    const a = map.get(k);
+    a.mentions++;
+    a.views += r.views; a.likes += r.likes; a.comments += r.comments;
+    a.shares += r.shares; a.saves += r.saves; a.engagement += r.engagement;
+  }
+  return [...map.values()].sort((a, b) => a.month.localeCompare(b.month));
+}
+
+// ============================================================
+// Stats cards
+// ============================================================
+function renderCards(active) {
+  const totals = active.reduce((acc, r) => {
+    acc.views += r.views; acc.likes += r.likes; acc.comments += r.comments;
+    acc.shares += r.shares; acc.saves += r.saves; acc.engagement += r.engagement;
+    return acc;
+  }, { views: 0, likes: 0, comments: 0, shares: 0, saves: 0, engagement: 0 });
+  const accounts = new Set(active.map((r) => r.account));
+
+  const cards = [
+    ['Alcance total', fmt(totals.views), 'suma de views', '#10B981'],
+    ['Likes', fmt(totals.likes), '', '#EF4444'],
+    ['Comentarios', fmt(totals.comments), '', '#A78BFA'],
+    ['Compartidos', fmt(totals.shares), '', '#3B82F6'],
+    ['Guardados', fmt(totals.saves), 'collect / bookmarks', '#F59E0B'],
+    ['Interacción total', fmt(totals.engagement), 'likes + coment + shares + saves', '#10B981'],
+    ['Cuentas únicas', accounts.size.toString(), 'creadores que mencionaron', '#94A3B8'],
+    ['Menciones', active.length.toString(), 'videos detectados', '#94A3B8'],
+  ];
+  document.getElementById('cards').innerHTML = cards.map(([lbl, val, hint, color]) => `
+    <div class="card">
+      <div class="label">${lbl}</div>
+      <div class="value" style="color: ${color}">${val}</div>
+      <div class="hint">${hint || '&nbsp;'}</div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// Tabla detallada
+// ============================================================
+function getFiltered(active) {
+  const q = STATE.search.toLowerCase();
+  const y = STATE.year;
+  const ms = STATE.matches;
+  return active.filter((r) => {
+    if (y && r.year !== y) return false;
+    // Multi-select OR: si hay categorías seleccionadas, el post debe matchear AL MENOS una
+    if (ms.length > 0 && !r.matched.some((m) => ms.includes(m))) return false;
+    if (q) {
+      const hay = (r.account + ' ' + r.caption).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function getSorted(rows) {
+  const dir = STATE.sortDir === 'asc' ? 1 : -1;
+  return [...rows].sort((a, b) => {
+    let av = a[STATE.sortKey], bv = b[STATE.sortKey];
+    if (STATE.sortKey === 'matched') { av = (av || []).join(','); bv = (bv || []).join(','); }
+    if (typeof av === 'string') return av.localeCompare(bv) * dir;
+    return ((av ?? 0) - (bv ?? 0)) * dir;
+  });
+}
+
+function badgeFor(label) {
+  if (label === 'cuenta oficial') return `<span class="badge official">${label}</span>`;
+  if (label === 'otro') return `<span class="badge">${label}</span>`;
+  if (label.startsWith('@')) return `<span class="badge mention">${label}</span>`;
+  if (label.startsWith('#')) return `<span class="badge tag">${label}</span>`;
+  return `<span class="badge kw">${label}</span>`;
+}
+
+function renderTable(active) {
+  const filtered = getFiltered(active);
+  const sorted = getSorted(filtered);
+  const limit = 500;
+  const rows = sorted.slice(0, limit);
+  document.getElementById('tbody').innerHTML = rows.map((r) => `
+    <tr>
+      <td>${fmtDate(r.date)}</td>
+      <td class="account">
+        ${r.avatar ? `<img src="${r.avatar}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : ''}
+        <a class="account-link" href="https://www.tiktok.com/@${r.account}" target="_blank" rel="noopener">@${r.account}</a>
+        ${r.verified ? '<span title="verificado" style="color:var(--blue);font-size:10px;">✓</span>' : ''}
+      </td>
+      <td class="num" title="${fmtFull(r.followers)}">${r.followers ? fmt(r.followers) : '—'}</td>
+      <td>${(r.matched || []).map(badgeFor).join('')}</td>
+      <td class="num" title="${fmtFull(r.views)}">${fmt(r.views)}</td>
+      <td class="num" title="${fmtFull(r.likes)}">${fmt(r.likes)}</td>
+      <td class="num">${fmt(r.comments)}</td>
+      <td class="num">${fmt(r.shares)}</td>
+      <td class="num">${fmt(r.saves)}</td>
+      <td class="num" title="${fmtFull(r.engagement)}">${fmt(r.engagement)}</td>
+      <td class="caption" title="${(r.caption || '').replace(/"/g, '&quot;')}">${(r.caption || '').slice(0, 90)}${(r.caption || '').length > 90 ? '…' : ''}</td>
+      <td>${r.link ? `<a class="link" href="${r.link}" target="_blank" rel="noopener">Ver →</a>` : '—'}</td>
+    </tr>
+  `).join('');
+  const totalActive = active.length;
+  document.getElementById('row-count').textContent =
+    filtered.length === totalActive
+      ? `${filtered.length} menciones`
+      : `${filtered.length} de ${totalActive} menciones${filtered.length > limit ? ` (mostrando primeros ${limit})` : ''}`;
+}
+
+// ============================================================
+// Monthly chart + table
+// ============================================================
+let chart = null;
+
+function renderMonthlyChart(monthly) {
+  const ctx = document.getElementById('monthly-chart').getContext('2d');
+  const labels = monthly.map((m) => fmtMonth(m.month));
+  const values = monthly.map((m) => m[STATE.chartMetric]);
+
+  const colorMap = {
+    views: '#10B981', likes: '#EF4444', comments: '#A78BFA',
+    shares: '#3B82F6', saves: '#F59E0B', engagement: '#10B981', mentions: '#94A3B8',
+  };
+  const labelMap = {
+    views: 'Views', likes: 'Likes', comments: 'Comentarios',
+    shares: 'Compartidos', saves: 'Guardados', engagement: 'Interacción', mentions: 'Menciones',
+  };
+
+  if (chart) chart.destroy();
+  chart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: labelMap[STATE.chartMetric],
+        data: values,
+        backgroundColor: colorMap[STATE.chartMetric] + 'CC',
+        borderColor: colorMap[STATE.chartMetric],
+        borderWidth: 1,
+        borderRadius: 4,
+      }],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#162033',
+          borderColor: '#1F2A40', borderWidth: 1,
+          titleColor: '#94A3B8', bodyColor: '#F1F5F9',
+          callbacks: {
+            label: (c) => `${labelMap[STATE.chartMetric]}: ${c.parsed.y.toLocaleString('es-MX')}`,
+          },
+        },
+      },
+      scales: {
+        x: { ticks: { color: '#94A3B8', font: { size: 10 } }, grid: { display: false } },
+        y: { ticks: { color: '#94A3B8', callback: (v) => fmt(v) }, grid: { color: '#1F2A40' } },
+      },
+    },
+  });
+}
+
+function renderMonthlyTable(monthly) {
+  const dir = STATE.monthlySortDir === 'asc' ? 1 : -1;
+  const sorted = [...monthly].sort((a, b) => {
+    let av = a[STATE.monthlySortKey], bv = b[STATE.monthlySortKey];
+    if (typeof av === 'string') return av.localeCompare(bv) * dir;
+    return (av - bv) * dir;
+  });
+  document.getElementById('monthly-tbody').innerHTML = sorted.map((m) => `
+    <tr>
+      <td>${fmtMonth(m.month)}</td>
+      <td class="num">${m.mentions}</td>
+      <td class="num" title="${fmtFull(m.views)}">${fmt(m.views)}</td>
+      <td class="num" title="${fmtFull(m.likes)}">${fmt(m.likes)}</td>
+      <td class="num">${fmt(m.comments)}</td>
+      <td class="num">${fmt(m.shares)}</td>
+      <td class="num">${fmt(m.saves)}</td>
+      <td class="num" title="${fmtFull(m.engagement)}">${fmt(m.engagement)}</td>
+    </tr>
+  `).join('');
+}
+
+function rebuildCompareOptions(monthly) {
+  const aSel = document.getElementById('month-a');
+  const bSel = document.getElementById('month-b');
+  const prevA = aSel.value, prevB = bSel.value;
+  aSel.innerHTML = ''; bSel.innerHTML = '';
+  const months = [...monthly].reverse();
+  for (const m of months) {
+    const optA = document.createElement('option');
+    optA.value = m.month; optA.textContent = fmtMonth(m.month);
+    aSel.appendChild(optA);
+    const optB = optA.cloneNode(true);
+    bSel.appendChild(optB);
+  }
+  if (prevA && months.find((m) => m.month === prevA)) aSel.value = prevA;
+  else if (months.length > 0) aSel.value = months[0].month;
+  if (prevB && months.find((m) => m.month === prevB)) bSel.value = prevB;
+  else if (months.length > 1) bSel.value = months[1].month;
+}
+
+function renderCompare(monthly) {
+  const a = document.getElementById('month-a').value;
+  const b = document.getElementById('month-b').value;
+  const ma = monthly.find((m) => m.month === a);
+  const mb = monthly.find((m) => m.month === b);
+  if (!ma || !mb) {
+    document.getElementById('compare-grid').innerHTML =
+      '<div style="color:var(--text-mute);padding:20px;">Selecciona dos meses para comparar.</div>';
+    return;
+  }
+
+  const metrics = [
+    ['Views (alcance)', 'views'],
+    ['Likes', 'likes'],
+    ['Comentarios', 'comments'],
+    ['Compartidos', 'shares'],
+    ['Guardados', 'saves'],
+    ['Interacción total', 'engagement'],
+    ['Menciones', 'mentions'],
+  ];
+  document.getElementById('compare-grid').innerHTML = metrics.map(([label, key]) => {
+    const va = ma[key], vb = mb[key];
+    const diff = va - vb;
+    let pct;
+    if (vb === 0) pct = va > 0 ? 'nuevo' : '0%';
+    else pct = (diff > 0 ? '+' : '') + ((diff / vb) * 100).toFixed(1) + '%';
+    const cls = diff > 0 ? 'pos' : (diff < 0 ? 'neg' : 'zero');
+    const sign = diff > 0 ? '+' : '';
+    return `
+      <div class="compare-card">
+        <div class="metric">${label}</div>
+        <div class="row"><span class="lbl">${fmtMonth(a)}</span><span class="val">${fmt(va)}</span></div>
+        <div class="row"><span class="lbl">${fmtMonth(b)}</span><span class="val">${fmt(vb)}</span></div>
+        <div class="delta ${cls}">
+          <span>${sign}${fmt(Math.abs(diff))}${diff < 0 ? ' menos' : (diff > 0 ? ' más' : '')}</span>
+          <span class="delta-pct">${pct}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderAll() {
+  const active = getActive();
+  const monthly = buildMonthly(active);
+  renderCards(active);
+  renderTable(active);
+  renderMonthlyChart(monthly);
+  renderMonthlyTable(monthly);
+  rebuildCompareOptions(monthly);
+  renderCompare(monthly);
+  if (document.getElementById('match-pills').children.length > 0) {
+    renderMatchPills();
+  }
+}
+
+function setupTableHeaders() {
+  document.querySelectorAll('#table thead th[data-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const key = th.dataset.sort;
+      if (STATE.sortKey === key) STATE.sortDir = STATE.sortDir === 'asc' ? 'desc' : 'asc';
+      else { STATE.sortKey = key; STATE.sortDir = 'desc'; }
+      document.querySelectorAll('#table thead th').forEach((x) => x.classList.remove('sort-asc', 'sort-desc'));
+      th.classList.add(STATE.sortDir === 'asc' ? 'sort-asc' : 'sort-desc');
+      renderTable(getActive());
+    });
+  });
+  const initial = document.querySelector('#table thead th[data-sort="date"]');
+  if (initial) initial.classList.add('sort-desc');
+}
+
+function setupFilters() {
+  const years = [...new Set(DATA.map((r) => r.year))].sort().reverse();
+  const ySel = document.getElementById('filter-year');
+  years.forEach((y) => {
+    const o = document.createElement('option');
+    o.value = y; o.textContent = y;
+    ySel.appendChild(o);
+  });
+  ySel.addEventListener('change', (e) => {
+    STATE.year = e.target.value;
+    renderTable(getActive());
+  });
+
+  document.getElementById('search').addEventListener('input', (e) => {
+    STATE.search = e.target.value;
+    renderTable(getActive());
+  });
+
+  renderMatchPills();
+
+  document.getElementById('match-clear').addEventListener('click', () => {
+    STATE.matches = [];
+    renderMatchPills();
+    renderTable(getActive());
+  });
+}
+
+function renderMatchPills() {
+  const active = getActive();
+  const counts = new Map();
+  active.forEach((r) => (r.matched || []).forEach((m) => {
+    counts.set(m, (counts.get(m) || 0) + 1);
+  }));
+
+  const sortKey = (label) => {
+    if (label === 'cuenta oficial') return 1;
+    if (label.startsWith('#')) return 2;
+    if (label.startsWith('@')) return 3;
+    if (label === 'otro') return 9;
+    return 4;
+  };
+  const labels = [...counts.keys()].sort((a, b) => {
+    const sa = sortKey(a), sb = sortKey(b);
+    if (sa !== sb) return sa - sb;
+    return a.localeCompare(b);
+  });
+
+  const container = document.getElementById('match-pills');
+  let html = '';
+  let prevGroup = null;
+  for (const m of labels) {
+    const count = counts.get(m);
+    const isActive = STATE.matches.includes(m);
+    const grp = sortKey(m);
+    if (prevGroup !== null && prevGroup !== grp) {
+      html += '<span class="pill-sep" aria-hidden="true"></span>';
+    }
+    prevGroup = grp;
+    let pillClass = 'pill';
+    if (isActive) pillClass += ' active';
+    if (m === 'otro') pillClass += ' pill-otro';
+    else if (m === 'cuenta oficial') pillClass += ' pill-official';
+    else if (m.startsWith('@')) pillClass += ' pill-mention';
+    else if (m.startsWith('#')) pillClass += ' pill-tag';
+    else pillClass += ' pill-kw';
+    html += `<button class="${pillClass}" data-match="${m.replace(/"/g, '&quot;')}">${m} <span class="pill-count">${count}</span></button>`;
+  }
+  container.innerHTML = html;
+
+  container.querySelectorAll('.pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const m = btn.dataset.match;
+      const idx = STATE.matches.indexOf(m);
+      if (idx === -1) STATE.matches.push(m);
+      else STATE.matches.splice(idx, 1);
+      btn.classList.toggle('active');
+      document.getElementById('match-clear').disabled = STATE.matches.length === 0;
+      renderTable(getActive());
+    });
+  });
+
+  document.getElementById('match-clear').disabled = STATE.matches.length === 0;
+}
+
+function setupMonthlyHandlers() {
+  document.querySelectorAll('#metric-toggle button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#metric-toggle button').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      STATE.chartMetric = btn.dataset.metric;
+      renderMonthlyChart(buildMonthly(getActive()));
+    });
+  });
+  document.querySelectorAll('#monthly-table thead th[data-msort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const key = th.dataset.msort;
+      if (STATE.monthlySortKey === key) STATE.monthlySortDir = STATE.monthlySortDir === 'asc' ? 'desc' : 'asc';
+      else { STATE.monthlySortKey = key; STATE.monthlySortDir = 'desc'; }
+      document.querySelectorAll('#monthly-table thead th').forEach((x) => x.classList.remove('sort-asc', 'sort-desc'));
+      th.classList.add(STATE.monthlySortDir === 'asc' ? 'sort-asc' : 'sort-desc');
+      renderMonthlyTable(buildMonthly(getActive()));
+    });
+  });
+  const initial = document.querySelector('#monthly-table thead th[data-msort="month"]');
+  if (initial) initial.classList.add('sort-desc');
+}
+
+function setupCompareHandlers() {
+  document.getElementById('month-a').addEventListener('change', () => renderCompare(buildMonthly(getActive())));
+  document.getElementById('month-b').addEventListener('change', () => renderCompare(buildMonthly(getActive())));
+}
+
+function setupGlobalToggle() {
+  document.getElementById('exclude-other').addEventListener('change', (e) => {
+    STATE.excludeOther = e.target.checked;
+    renderAll();
+  });
+}
+
+function setupMethodologyToggle() {
+  const btn = document.getElementById('methodology-btn');
+  const panel = document.getElementById('methodology-panel');
+  if (!btn || !panel) return;
+  btn.addEventListener('click', () => {
+    const isOpen = !panel.hasAttribute('hidden');
+    if (isOpen) {
+      panel.setAttribute('hidden', '');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.querySelector('.icon').textContent = 'ⓘ';
+    } else {
+      panel.removeAttribute('hidden');
+      btn.setAttribute('aria-expanded', 'true');
+      btn.querySelector('.icon').textContent = '×';
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  });
+}
+
+setupTableHeaders();
+setupFilters();
+setupMonthlyHandlers();
+setupCompareHandlers();
+setupGlobalToggle();
+setupMethodologyToggle();
+renderAll();
+</script>
+
+</body>
+</html>
